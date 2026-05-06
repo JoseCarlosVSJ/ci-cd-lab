@@ -1,0 +1,11 @@
+date,product,quantity,unit_price
+2024-01-05,Widget A,10,25.00
+2024-01-12,Widget B,5,40.00
+2024-01-20,Widget A,8,25.00
+2024-02-03,Widget C,12,15.00
+2024-02-14,Widget B,3,40.00
+2024-02-28,Widget A,20,25.00
+2024-03-07,Widget C,7,15.00
+2024-03-15,Widget B,9,40.00
+2024-03-22,Widget A,15,25.00
+2024-03-30,Widget C,4,15.00
