@@ -1,0 +1,82 @@
+name: Esteira CI/CD - Pipeline de Validação e Entrega
+
+on:
+  push:
+    branches:
+      - feature/esteira
+      - main
+
+jobs:
+  # ─────────────────────────────────────────────
+  # JOB 1 — CI: Validação completa do código
+  # ─────────────────────────────────────────────
+  validate:
+    name: Integração Contínua (CI)
+    runs-on: ubuntu-latest
+
+    steps:
+      # ── Etapa III: Checkout ──────────────────
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      # ── Etapa III: Runtime Python ────────────
+      - name: Configurar Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      # ── Etapa IV: Dependências ───────────────
+      - name: Instalar dependências
+        run: pip install -r requirements.txt
+
+      # ── Etapa IV: Linting (flake8) ───────────
+      - name: Lint — verificar estilo e sintaxe (flake8)
+        run: flake8 app/ tests/
+
+      # ── Etapa V: Tipagem estática (mypy) ─────
+      - name: Análise de tipagem (mypy)
+        run: mypy app/
+
+      # ── Etapa V: Segurança (bandit) ──────────
+      - name: Análise de segurança (bandit)
+        run: bandit -r app/
+
+      # ── Etapa V: Testes automatizados ────────
+      - name: Testes automatizados (pytest)
+        run: pytest tests/ -v
+
+      # ── Etapa VI: Gerar artefato ─────────────
+      - name: Executar pipeline e gerar summary.csv
+        run: python app/pipeline.py
+
+      - name: Publicar artefato (summary.csv)
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-vendas
+          path: output/summary.csv
+
+  # ─────────────────────────────────────────────
+  # JOB 2 — CD: Deploy (apenas na branch main)
+  # ─────────────────────────────────────────────
+  deploy:
+    name: Entrega Contínua (CD)
+    runs-on: ubuntu-latest
+    needs: validate
+    if: github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Baixar artefato gerado na etapa de validação
+        uses: actions/download-artifact@v4
+        with:
+          name: relatorio-vendas
+          path: output/
+
+      - name: Simular deploy do artefato
+        run: |
+          echo "✅ Artefato recebido com sucesso:"
+          ls output/
+          echo "🚀 Realizando deploy do summary.csv para o ambiente de produção..."
+          echo "Deploy concluído em $(date)"
